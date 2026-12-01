@@ -13,6 +13,8 @@
 
 // clang-format off
 #include "openvino/openvino.hpp"
+#include <nlohmann/json.hpp>
+#include <fstream>
 #include "openvino/pass/serialize.hpp"
 
 #ifndef IN_OV_COMPONENT
@@ -386,6 +388,26 @@ int main(int argc, char* argv[]) {
 
         // Load device config file if specified
         std::map<std::string, ov::AnyMap> config;
+        if (std::string(FLAGS_config).length() > 0) {
+            std::ifstream cfgStream(FLAGS_config);
+            if (!cfgStream.is_open())
+                throw std::runtime_error(std::string("Cannot open config file: ") + FLAGS_config);
+            auto jsonConfig = nlohmann::json::parse(cfgStream, nullptr, false, true);
+            if (jsonConfig.is_discarded())
+                throw std::runtime_error(std::string("Failed to parse config file: ") + FLAGS_config);
+            for (const auto& entry : jsonConfig.items()) {
+                std::vector<std::string> targets;
+                if (entry.key() == "ALL")
+                    targets = devices;
+                else
+                    targets.push_back(entry.key());
+                for (auto&& dev : targets) {
+                    for (const auto& it : entry.value().items()) {
+                        config[dev][it.key()] = it.value().dump();
+                    }
+                }
+            }
+        }
         if (!FLAGS_load_config.empty()) {
             load_config(FLAGS_load_config, config);
         }

@@ -303,6 +303,7 @@ DEFINE_string(extensions, "", custom_extensions_library_message);
 /// @brief Define parameter for clDNN custom kernels path <br>
 /// Default is ./lib
 DEFINE_string(c, "", custom_cldnn_message);
+DEFINE_string(config, "", "Path to a JSON file with device configuration in the format of AUTO config file, e.g. {\"ALL\": {\"devices_utilization_threshold\": {\"GPU.0\": 40}}}.");
 
 /// @brief Define parameter for cache model dir <br>
 DEFINE_string(cache_dir, "", cache_dir_message);
